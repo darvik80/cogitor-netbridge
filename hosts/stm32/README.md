@@ -100,6 +100,20 @@ three `ota_*` calls all block the calling thread until the bridge answers, so ru
 from a control task. A BW16 peer advertises neither `Ota` nor `Baud`; it stays at 115200
 bit/s and is flashed over its ROM bootloader instead.
 
+### Link counters
+
+`crc_errors()` and `oversize()` are frames this side could not decode. The byte
+loss that lives below them is separate and belongs to the PHY:
+`rx_dropped()` (ring overwritten before the decoder read it), `rx_overruns()`
+(USART ORE, SPI OVR) and `rx_line_errors()` (USART FE/NE, SPI MODF/UDR).
+The same three are mirrored into `LwipNetDriver::Status`.
+
+A retransmit storm with a clean CRC is one of these, not a wiring fault: the peer
+reports its own CRC count in the `Stats` reply, so host-side byte loss cannot appear
+there. `NetLink::poll()` prints one throttled `rx loss ring+N overrun+N line+N`
+line, and the retransmit warning carries the running ring drop next to the local
+bad-frame count.
+
 ### BLE (host-driven GATT)
 
 When the peer advertises `kFeatureBle` (BW16, or an ESP32-C3 bridge built with BLE), the same

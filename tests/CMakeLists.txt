@@ -20,6 +20,7 @@ add_executable(netbridge_tests
   net_link_reliable_test.cpp
   kmod_wire_test.cpp
   tx_ready_gate_test.cpp
+  rx_error_counters_test.cpp
   net_if_select_test.cpp
   dns_resolve_policy_test.cpp
   ${NETBRIDGE_PROTO_DIR}/netlink/net_link_codec.cpp

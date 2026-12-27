@@ -209,7 +209,16 @@ struct nb_ota_begin {
 	uint8_t  sha256[32];
 };
 
-/** @brief WIFI_STATUS reply body. */
+/**
+ * @brief WIFI_STATUS reply body.
+ *
+ * Mirrors netlink::WifiStatusReply byte for byte. The tail grew after the first
+ * bridges shipped, so the v1 size is named: nb_link_wifi_status() accepts either
+ * length and reads sta_mac and channel only from a reply that carries them. A
+ * field added on the device side without adding it here silently truncates every
+ * status query.
+ */
+#define NB_WIFI_STATUS_REPLY_V1_SIZE 57u  /**< state..bssid, before sta_mac and channel */
 struct nb_wifi_status_reply {
 	uint8_t  state;     /**< enum nb_wifi_state. */
 	int8_t   rssi;      /**< dBm, 0 when not associated. */
@@ -217,6 +226,8 @@ struct nb_wifi_status_reply {
 	uint8_t  ssid_len;  /**< 0..32. */
 	char     ssid[32];  /**< not NUL-terminated. */
 	uint8_t  bssid[6];
+	uint8_t  sta_mac[6]; /**< address the AP associated with. */
+	uint8_t  channel;    /**< Wi-Fi channel, 0 when unknown. */
 } __attribute__((packed));
 
 /** @brief IF_INFO reply body. */
@@ -338,7 +349,7 @@ static_assert(sizeof(struct nb_hello) == 5u, "nb_hello is part of the wire contr
 static_assert(sizeof(struct nb_hello_ack) == 10u, "nb_hello_ack is part of the wire contract");
 static_assert(sizeof(struct nb_evt_up) == 47u, "nb_evt_up is part of the wire contract");
 static_assert(sizeof(struct nb_ota_begin) == 36u, "nb_ota_begin is part of the wire contract");
-static_assert(sizeof(struct nb_wifi_status_reply) == 57u,
+static_assert(sizeof(struct nb_wifi_status_reply) == 64u,
 	      "nb_wifi_status_reply is part of the wire contract");
 static_assert(sizeof(struct nb_if_info_reply) == 49u,
 	      "nb_if_info_reply is part of the wire contract");

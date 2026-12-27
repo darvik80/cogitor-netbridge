@@ -852,7 +852,7 @@ void nb_link_wifi_status(struct nb_net *nb, const u8 *body, size_t len)
 	bool connected;
 	u8 n;
 
-	if (len < sizeof(*st))
+	if (len < NB_WIFI_STATUS_REPLY_V1_SIZE)
 		return;
 
 	spin_lock_irqsave(&nb->lock, irqf);
@@ -863,6 +863,14 @@ void nb_link_wifi_status(struct nb_net *nb, const u8 *body, size_t len)
 	nb->wifi.up = connected;
 	nb->wifi.rssi = st->rssi;
 	memcpy(nb->wifi.bssid, st->bssid, ETH_ALEN);
+	/* EVT UP carries these too; a query refreshes them without waiting for one.
+	 * Bridges that predate them answer with the shorter v1 reply, so read the tail
+	 * only when it is there: carrier, rssi and SSID must survive a firmware mismatch.
+	 */
+	if (len >= sizeof(*st)) {
+		memcpy(nb->wifi.sta_mac, st->sta_mac, ETH_ALEN);
+		nb->wifi.channel = st->channel;
+	}
 	n = min_t(u8, st->ssid_len, (u8)(sizeof(nb->wifi.ssid) - 1u));
 	memcpy(nb->wifi.ssid, st->ssid, n);
 	nb->wifi.ssid[n] = '\0';

@@ -48,6 +48,12 @@ public:
         uint32_t tx_frames;
         uint32_t crc_errors;
         uint32_t oversize;
+        // Host-side receive loss. crc_errors stays the peer's number (it arrives in
+        // the Stats reply), so these three are what a clean-CRC retransmit storm is
+        // explained by.
+        uint32_t rx_dropped;      ///< Ring bytes overwritten before they were read.
+        uint32_t rx_overruns;     ///< USART ORE / SPI OVR events cleared by the ISR.
+        uint32_t rx_line_errors;  ///< USART FE/NE / SPI MODF/UDR events.
         netlink::LinkStats peer;
         bool     peer_valid;
     };
@@ -228,6 +234,9 @@ private:
     uint32_t     baud_settle_until_ms_ = 0;
     uint32_t     baud_crc_at_settle_ = 0;
     uint32_t     baud_oversize_at_settle_ = 0;
+    // Ring loss inside the settle window is reported but never demotes: it means
+    // this thread did not drain the PHY, which a slower tier cannot fix.
+    uint32_t     baud_rxdrop_at_settle_ = 0;
 
     const char*  wifi_ssid_ = nullptr;
     const char*  wifi_pass_ = nullptr;

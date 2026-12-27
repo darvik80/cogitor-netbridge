@@ -77,14 +77,16 @@ menu "NetBridge ESP32 host"
             bus quiet when the link is idle.
 
     config NETBRIDGE_SPI_CLOCK_HZ
-        int "SPI SCK rate (Hz, must match bridge master)"
+        int "SPI SCK rate (Hz, labels the bridge-driven clock)"
         range 100000 40000000
         default 5000000
         help
-            Expected SPI clock. The bridge (BW16 / ESP32-C3) is the SPI master
-            and actually drives this rate; the host is slave and uses the value
-            for logging / baud() only. Rebuild the bridge with the same
-            NETLINK_SPI_CLOCK_HZ (BW16: BW16_SPI_CLOCK_HZ). Cap by the slower
-            peer — STM32 SPI2 ~10.5 MHz, long wires often need 5 MHz.
+            Expected SPI clock. The bridge (BW16 / ESP32-C3) is the SPI master and
+            actually drives this rate; the host is a slave with no baud generator,
+            so this number programs no divider and only labels baud() and the link
+            logs. Set the real rate on the bridge (NETLINK_SPI_CLOCK_HZ, BW16:
+            BW16_SPI_CLOCK_HZ) and keep this copy equal so the logs stay readable.
+            Cap by the slower peer — STM32 SPI2 ~10.5 MHz, long wires often need
+            5 MHz.
 
 endmenu

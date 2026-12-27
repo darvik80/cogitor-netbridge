@@ -90,6 +90,27 @@ void NetLink::poll() noexcept
         }
         oversize_ = ov;
     }
+
+    // Byte loss on this side is the other half of the story: the peer's CRC count
+    // arrives in its Stats reply and cannot see what the local PHY dropped, so a
+    // retransmit storm with clean CRC is explained here. One line per period.
+    const uint32_t dropped  = phy_.rx_dropped();
+    const uint32_t overruns = phy_.rx_overruns();
+    const uint32_t line_err = phy_.rx_line_errors();
+    if (dropped != rx_dropped_prev_ || overruns != rx_overruns_prev_ ||
+        line_err != rx_line_err_prev_) {
+        const uint32_t now = ticks();
+        if (now - last_err_log_ms_ >= kErrLogPeriodMs) {
+            last_err_log_ms_ = now;
+            LOG_WARN("net",
+                     "netlink: rx loss ring+%lu overrun+%lu line+%lu (total %lu/%lu/%lu)",
+                     dropped - rx_dropped_prev_, overruns - rx_overruns_prev_,
+                     line_err - rx_line_err_prev_, dropped, overruns, line_err);
+        }
+        rx_dropped_prev_  = dropped;
+        rx_overruns_prev_ = overruns;
+        rx_line_err_prev_ = line_err;
+    }
 }
 
 void NetLink::tick(uint32_t now_ms) noexcept
@@ -590,7 +611,10 @@ void NetLink::service_reliable(uint32_t now_ms) noexcept
     retransmit_busy_ = false;
     if (sent != 0 && now_ms - last_rtx_log_ms_ >= kErrLogPeriodMs) {
         last_rtx_log_ms_ = now_ms;
-        LOG_WARN("net", "netlink: retransmit %u data frames", static_cast<unsigned>(sent));
+        // The two loss counters are quoted because retransmits alone do not say
+        // which direction is dropping: these are local, linkCrcErrors is the peer's.
+        LOG_WARN("net", "netlink: retransmit %u data frames (rx dropped %lu, bad frames %lu)",
+                 static_cast<unsigned>(sent), phy_.rx_dropped(), decoder_.crc_errors());
     }
 }
 

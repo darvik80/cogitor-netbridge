@@ -172,6 +172,13 @@ public:
     /** @brief Bridged frames the PHY refused (TX queue full) since boot. */
     uint32_t fifo_drops() const noexcept { return fifo_drops_; }
 
+    /** @brief Ring bytes lost because this side drained too late. */
+    uint32_t rx_dropped() const noexcept { return phy_.rx_dropped(); }
+    /** @brief Receiver overruns the PHY cleared (USART ORE, SPI OVR). */
+    uint32_t rx_overruns() const noexcept { return phy_.rx_overruns(); }
+    /** @brief Damaged characters at the PHY (USART FE/NE, SPI MODF/UDR). */
+    uint32_t rx_line_errors() const noexcept { return phy_.rx_line_errors(); }
+
     /** @brief C3 firmware version from the last HELLO_ACK. */
     uint32_t peer_version() const noexcept { return peer_version_; }
     /** @brief 1 when the C3 reports an empty credential store. */
@@ -299,6 +306,11 @@ private:
 
     uint32_t               crc_errors_ = 0;
     uint32_t               oversize_ = 0;
+    // Last reported PHY loss, so each log line carries the delta since the check
+    // before it and the running total.
+    uint32_t               rx_dropped_prev_ = 0;
+    uint32_t               rx_overruns_prev_ = 0;
+    uint32_t               rx_line_err_prev_ = 0;
     uint32_t               last_err_log_ms_ = 0;
     uint32_t               rx_frames_ = 0;
     uint32_t               tx_frames_ = 0;

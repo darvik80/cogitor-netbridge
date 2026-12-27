@@ -3,6 +3,7 @@
 
 #include <cstdint>
 
+#include "net/rx_error_counters.h"
 #include "utils/dma_rx_ring.h"
 
 /**
@@ -45,8 +46,20 @@ public:
     /** @brief Current line rate in bit/s. */
     uint32_t baud() const noexcept { return baud_; }
 
-    /** @brief Bytes the DMA overwrote before the consumer read them. */
+    /**
+     * @brief Ring bytes the DMA overwrote before the decoder read them.
+     *
+     * The only byte-loss counter that belongs to this side: the peer reports its
+     * own CRC errors in the Stats reply, so `crc_errors() == 0` next to
+     * retransmits is explained here.
+     */
     uint32_t rx_dropped() const noexcept { return dma_rx_.dropped(); }
+
+    /** @brief USART overrun events (ORE) cleared since boot: drained too late. */
+    uint32_t rx_overruns() const noexcept { return rx_errors_.overruns(); }
+
+    /** @brief USART framing and noise events (FE, NE): damaged characters. */
+    uint32_t rx_line_errors() const noexcept { return rx_errors_.line_errors(); }
 
     /** @brief Handle the USART3 interrupt (burst end, errors). */
     void rx_isr() noexcept;
@@ -66,6 +79,7 @@ private:
     bool tx_busy() const noexcept;
 
     DmaRxRing dma_rx_;
+    net::RxErrorCounters rx_errors_;
     uint32_t  baud_ = 115200u;   // netlink::kDefaultBaud; init() re-applies it.
     bool      tx_armed_ = false;
 };

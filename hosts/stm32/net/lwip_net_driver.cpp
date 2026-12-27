@@ -1040,6 +1040,9 @@ void LwipNetDriver::update_status() noexcept
         s.tx_frames     = netlink_.tx_frames();
         s.crc_errors    = netlink_.crc_errors();
         s.oversize      = netlink_.oversize();
+        s.rx_dropped    = netlink_.rx_dropped();
+        s.rx_overruns   = netlink_.rx_overruns();
+        s.rx_line_errors = netlink_.rx_line_errors();
         s.peer_version  = netlink_.peer_version();
         s.needs_provisioning = netlink_.peer_needs_provisioning();
 
@@ -1185,6 +1188,7 @@ void LwipNetDriver::run()
                     baud_settle_until_ms_ = now + kBaudSettleMs;
                     baud_crc_at_settle_ = netlink_.crc_errors();
                     baud_oversize_at_settle_ = netlink_.oversize();
+                    baud_rxdrop_at_settle_ = netlink_.rx_dropped();
                 }
             }
 
@@ -1199,6 +1203,13 @@ void LwipNetDriver::run()
                     ready_since_ms_ = 0;
                     netlink_.demote_baud();
                 } else if (now >= baud_settle_until_ms_) {
+                    if (netlink_.rx_dropped() != baud_rxdrop_at_settle_) {
+                        // The wire stayed clean and bytes still went missing, so the
+                        // stall was on this side. A demote would only hide it.
+                        LOG_WARN("net", "baud tier clean, %lu ring bytes dropped while draining",
+                                 static_cast<unsigned long>(
+                                     netlink_.rx_dropped() - baud_rxdrop_at_settle_));
+                    }
                     baud_settle_until_ms_ = 0;
                 }
             }

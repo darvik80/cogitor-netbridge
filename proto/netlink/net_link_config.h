@@ -22,6 +22,11 @@
  * (`-DNETLINK_SPI_CLOCK_HZ=…`, ESP `CONFIG_NETBRIDGE_SPI_CLOCK_HZ`, or
  * BW16 `BW16_SPI_CLOCK_HZ`). Default 5 MHz is conservative for long wires /
  * STM32 SPI2 (max ~10.5 MHz) and matches AmebaD SPI1 dividers.
+ *
+ * Only the bridge build drives the bus: the host is a plain slave with no baud
+ * generator, so its copy of this value programs no divider and just labels
+ * `baud()` and the link logs. Building the two ends with different numbers
+ * leaves the link running and reports a rate the bus does not use.
  */
 #ifndef NETLINK_SPI_CLOCK_HZ
 #define NETLINK_SPI_CLOCK_HZ 5000000

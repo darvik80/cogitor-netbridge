@@ -296,15 +296,17 @@ void NetLinkSpi::rx_isr() noexcept
 #if defined(STM32H743xx)
     const uint32_t sr = SPI2->SR;
     if (sr & (SPI_SR_OVR | SPI_SR_MODF | SPI_SR_UDR)) {
+        // OVR is this side not draining fast enough; MODF/UDR is the clock or the
+        // wiring. Fold before the flags are cleared, because nothing else reads SR.
+        rx_errors_.fold(sr, SPI_SR_OVR, SPI_SR_MODF | SPI_SR_UDR);
         clear_spi_errors();
-        ++rx_errors_;
     }
 #else
     const uint32_t sr = SPI2->SR;
     if (sr & (SPI_SR_OVR | SPI_SR_MODF)) {
+        rx_errors_.fold(sr, SPI_SR_OVR, SPI_SR_MODF);
         (void)SPI2->DR;
         (void)SPI2->SR;
-        ++rx_errors_;
     }
 #endif
 }

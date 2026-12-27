@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026-12-27
+
+### Added
+
+- The STM32 host counts the receive loss that lives in the PHY instead of the codec: `rx_overruns()` (USART ORE, SPI OVR) and `rx_line_errors()` (USART FE/NE, SPI MODF/UDR) next to the ring `rx_dropped()`, all three readable from `NetLink` and mirrored into `LwipNetDriver::Status`.
+- `NetLink::poll()` prints one throttled `rx loss ring+N overrun+N line+N` line, and the retransmit warning now quotes the ring drop and the local bad-frame count next to the retransmit number.
+- `net::RxErrorCounters` folds a status word into those two kinds before the ISR clears it, and is unit-tested without a board (`tests/rx_error_counters_test.cpp`).
+
+### Fixed
+
+- `nb_wifi_status_reply` stopped at `bssid`, seven bytes short of the `WifiStatusReply` the bridge actually sends, and its own wire assertion pinned that shorter size. The kernel module now carries `sta_mac` and `channel` and copies them into the cached association, where before they could only arrive from an unsolicited event. A bridge running the older, shorter reply is still understood: the tail is read only when the reply is long enough for it, so carrier, RSSI and SSID survive a firmware mismatch.
+
+### Changed
+
+- `NETLINK_SPI_CLOCK_HZ` is documented as what it is: the bridge drives SCK, and the host-side copy labels `baud()` and the link logs rather than setting a divider. Applies to the protocol header, both CMake cache strings, the ESP host Kconfig prompt and help, and the READMEs.
+
 ## 2026-12-20
 
 ### Added

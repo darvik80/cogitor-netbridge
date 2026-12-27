@@ -242,12 +242,15 @@ void NetLinkUart::rx_isr() noexcept
 #if defined(STM32H743xx)
     const uint32_t sr = USART3->ISR;
     if (sr & (USART_ISR_IDLE | USART_ISR_ORE | USART_ISR_FE | USART_ISR_NE)) {
+        // The flags are lost once ICR is written, so the tally happens here.
+        rx_errors_.fold(sr, USART_ISR_ORE, USART_ISR_FE | USART_ISR_NE);
         clear_rx_errors();
         sync_dma();
     }
 #else
     const uint32_t sr = USART3->SR;
     if (sr & (USART_SR_IDLE | USART_SR_ORE | USART_SR_FE | USART_SR_NE)) {
+        rx_errors_.fold(sr, USART_SR_ORE, USART_SR_FE | USART_SR_NE);
         (void)USART3->DR;
         sync_dma();
     }

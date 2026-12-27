@@ -3,6 +3,7 @@
 
 #include <cstdint>
 
+#include "net/rx_error_counters.h"
 #include "net/tx_ready_gate.h"
 #include "utils/dma_rx_ring.h"
 
@@ -58,6 +59,12 @@ public:
     /** @brief Bytes the DMA overwrote before the consumer read them. */
     uint32_t rx_dropped() const noexcept { return dma_rx_.dropped(); }
 
+    /** @brief SPI overrun events (OVR) cleared since boot: this side drained too late. */
+    uint32_t rx_overruns() const noexcept { return rx_errors_.overruns(); }
+
+    /** @brief Mode-fault / underrun events: the clock or the wiring damaged the transfer. */
+    uint32_t rx_line_errors() const noexcept { return rx_errors_.line_errors(); }
+
     /** @brief Handle the SPI2 interrupt (overrun). */
     void rx_isr() noexcept;
 
@@ -84,7 +91,7 @@ private:
     volatile uint32_t tx_head_ = 0;
     volatile uint32_t tx_tail_ = 0;
     net::TxReadyGate ready_gate_;
-    uint32_t rx_errors_ = 0;
+    net::RxErrorCounters rx_errors_;
 };
 
 #endif

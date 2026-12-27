@@ -181,6 +181,15 @@ static_assert(offsetof(struct nb_wifi_status_reply, ssid) ==
 static_assert(offsetof(struct nb_wifi_status_reply, bssid) ==
 		      offsetof(netlink::WifiStatusReply, bssid),
 	      "WifiStatusReply.bssid offset drifted");
+static_assert(offsetof(struct nb_wifi_status_reply, sta_mac) ==
+		      offsetof(netlink::WifiStatusReply, sta_mac),
+	      "WifiStatusReply.sta_mac offset drifted");
+static_assert(offsetof(struct nb_wifi_status_reply, channel) ==
+		      offsetof(netlink::WifiStatusReply, channel),
+	      "WifiStatusReply.channel offset drifted");
+static_assert(NB_WIFI_STATUS_REPLY_V1_SIZE ==
+		      offsetof(struct nb_wifi_status_reply, sta_mac),
+	      "the v1 reply length must end where the fields the older bridges omit begin");
 
 static_assert(sizeof(struct nb_if_info_reply) == sizeof(netlink::IfInfoReply),
 	      "IfInfoReply size drifted");

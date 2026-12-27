@@ -33,8 +33,10 @@ else()
     target_compile_definitions(${COMPONENT_LIB} PUBLIC NETBRIDGE_BLE=0)
 endif()
 
-# Master-side SPI clock; must match host CONFIG_NETBRIDGE_SPI_CLOCK_HZ.
+# This side is the SPI master, so this is the clock the bus actually carries. The
+# host copy (CONFIG_NETBRIDGE_SPI_CLOCK_HZ) programs no divider; letting the two
+# numbers drift costs the honesty of the host log, not the link.
 set(NETLINK_SPI_CLOCK_HZ "5000000" CACHE STRING
-    "SPI SCK Hz for the netlink master (bridge)")
+    "SPI SCK Hz driven by the netlink master (bridge)")
 target_compile_definitions(${COMPONENT_LIB} PUBLIC
     NETLINK_SPI_CLOCK_HZ=${NETLINK_SPI_CLOCK_HZ})

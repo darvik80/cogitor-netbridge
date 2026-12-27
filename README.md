@@ -66,7 +66,9 @@ at the boot rate.
 
 SPI — the bridge is the master and owns the clock, the host is the slave.
 The SCK rate is the compile-time value `NETLINK_SPI_CLOCK_HZ`, whose source
-default is 5 MHz. Both ends must be built with the same value. The last SPI
+default is 5 MHz. Only the bridge build drives the bus; the host has no baud
+generator, so its copy of the value labels `baud()` and the link logs, and a
+mismatch costs the honesty of that number rather than the link. The last SPI
 clock used on the STM32H743 and ESP32-C3 bench was 4 MHz. The bench images
 are currently built for UART. READY tells the master whether the host still
 has data queued, and one chip-select frame carries 1024 bytes.
