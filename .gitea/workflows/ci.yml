@@ -1,0 +1,83 @@
+# Host-side gate for netbridge on Gitea Actions (act_runner 5.1.0 on the NAS:
+# docker.gitea.com/runner-images:ubuntu-latest, root, two cores, so the build
+# width comes from nproc and the timeouts are generous).
+#
+# The gate is the hardware-free half of the repository: the wire codec and the
+# SDK pieces that hosts/stm32 owns are compiled and run on the build machine,
+# and the byte-for-byte mirror in proto/netlink/net_link_wire.h is asserted
+# against the C++ reply structs. That is what catches a field added on one side
+# only, which is the failure mode this repository actually suffers from.
+#
+# Not covered here, deliberately:
+#   hosts/linux-kmod  - needs a matching kernel build tree, which no container
+#                       has. Its wire contract is covered by kmod_wire_test.
+#   bridges/esp32c3   - an ESP-IDF project; the SDK repository builds the
+#                       ESP32 example against these hosts on its own runners.
+#   bridges/bw16      - an AmebaD SDK build, done in WSL by hand.
+name: CI
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - "proto/**"
+      - "hosts/**"
+      - "tests/**"
+      - "CMakeLists.txt"
+      - ".gitea/workflows/ci.yml"
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  BUILD_TYPE: Debug
+
+jobs:
+  # NETBRIDGE_BUILD_LINKD also pulls in the transports the daemon owns:
+  # termios2/BOTHER for the baud ladder, the SPI slave transfer loop and the TAP
+  # side. Without this second profile those files never reach a compiler.
+  host:
+    name: host (${{ matrix.name }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: tests
+            args: -DNETBRIDGE_BUILD_LINKD=OFF
+            linkd: absent
+          - name: linkd
+            args: -DNETBRIDGE_BUILD_LINKD=ON
+            linkd: present
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build tools
+        run: |
+          if command -v cmake >/dev/null && command -v ninja >/dev/null; then exit 0; fi
+          apt-get update -qq
+          apt-get install -y -qq --no-install-recommends cmake ninja-build g++
+      - name: Configure
+        run: >
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=${BUILD_TYPE}
+          -DNETBRIDGE_BUILD_TESTS=ON ${{ matrix.args }}
+      - name: Build
+        run: cmake --build build --parallel "$(nproc)"
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
+      - name: Assert the daemon follows its option
+        # CMake leaves the executable under the subdirectory that owns the target
+        # (build/hosts/linux/netbridge-linkd) and nothing installs it, so the check
+        # searches the build tree instead of naming one path.
+        run: |
+          found="$(find build -type f -name netbridge-linkd | head -n 1)"
+          if [ "${{ matrix.linkd }}" = present ]; then
+            test -n "$found"
+            test -x "$found"
+          else
+            test -z "$found"
+          fi
+          echo "netbridge-linkd: ${found:-absent}"
