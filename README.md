@@ -1,9 +1,19 @@
-# netbridge
+# cogitor-netbridge
 
 Coprocessor network bridges and the host-side netlink SDK. An STM32 runs the
 application stack (lwIP, DHCP, DNS, TCP) and forwards 802.3 frames to a Wi-Fi
 bridge over a framed, credit-managed link; the bridge owns only the radio and
 the PHY transport.
+
+The repository is `cogitor-netbridge`, the name the project goes by next to the
+other Cogitor sources. Everything a build consumes keeps the shorter spelling,
+because those are the names the code answers to: the `netbridge::stm32` target,
+the `netbridge_esp32` and `netbridge_esp32c3` components, the `netbridge-linkd`
+daemon, the `netbridge.ko` module, the `netbridge` generic-netlink family and the
+`NETBRIDGE_*` options. Development is pushed to the self-hosted
+`darvik/cogitor-netbridge` on gitea.darvik.synology.me, and
+`https://github.com/darvik80/cogitor-netbridge.git` is the public mirror, so that
+is the URL to fetch from; the old `darvik80/netbridge` slug still redirects.
 
 Two bridge targets share one wire contract:
 
@@ -107,7 +117,7 @@ A firmware project pulls the component in with FetchContent:
 ```cmake
 include(FetchContent)
 FetchContent_Declare(netbridge
-  GIT_REPOSITORY https://github.com/darvik80/netbridge.git
+  GIT_REPOSITORY https://github.com/darvik80/cogitor-netbridge.git
   GIT_TAG        v0.3.0)
 FetchContent_MakeAvailable(netbridge)
 target_link_libraries(appcore PRIVATE netbridge::stm32)

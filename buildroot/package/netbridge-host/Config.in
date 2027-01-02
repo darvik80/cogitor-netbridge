@@ -12,7 +12,7 @@ config BR2_PACKAGE_NETBRIDGE_HOST
 	  Configure it in /etc/default/netbridge; /etc/init.d/S50netbridge
 	  starts it at boot.
 
-	  https://github.com/darvik80/netbridge
+	  https://github.com/darvik80/cogitor-netbridge
 
 comment "netbridge-host needs a toolchain w/ C++, threads"
 	depends on BR2_USE_MMU

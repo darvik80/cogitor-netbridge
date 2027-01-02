@@ -137,7 +137,7 @@ silence.
 
 ```cmake
 set(NETLINK_TRANSPORT "uart" CACHE STRING "" FORCE)   # or "spi"
-add_subdirectory(path/to/netbridge/hosts/stm32)
+add_subdirectory(path/to/cogitor-netbridge/hosts/stm32)
 target_link_libraries(firmware PRIVATE netbridge::stm32)
 ```
 
@@ -146,7 +146,7 @@ The same as a pinned dependency:
 ```cmake
 include(FetchContent)
 FetchContent_Declare(netbridge
-  GIT_REPOSITORY https://github.com/darvik80/netbridge.git
+  GIT_REPOSITORY https://github.com/darvik80/cogitor-netbridge.git
   GIT_TAG        v0.3.0)
 FetchContent_MakeAvailable(netbridge)
 target_link_libraries(appcore PRIVATE netbridge::stm32)

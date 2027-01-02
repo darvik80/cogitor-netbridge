@@ -22,7 +22,7 @@ config BR2_PACKAGE_NETBRIDGE_KMOD
 	  as a module, and a controller that can be a target; the bridge owns clock
 	  and chip select, and the node under the controller is named slave.
 
-	  https://github.com/darvik80/netbridge
+	  https://github.com/darvik80/cogitor-netbridge
 
 comment "netbridge-kmod is exclusive with netbridge-host, which owns the same link"
 	depends on BR2_LINUX_KERNEL

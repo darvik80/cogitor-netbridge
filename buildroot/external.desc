@@ -1,2 +1,2 @@
 name: NETBRIDGE
-desc: Netbridge host daemon and a QEMU aarch64 test image
+desc: cogitor-netbridge host daemon and a QEMU aarch64 test image

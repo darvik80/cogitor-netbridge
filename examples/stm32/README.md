@@ -21,7 +21,7 @@ use that firmware's board drivers, kernel and lwIP port. A working consumer is
 
 ```cmake
 set(NETLINK_TRANSPORT "uart" CACHE STRING "" FORCE)   # or "spi"
-add_subdirectory(path/to/netbridge/hosts/stm32)
+add_subdirectory(path/to/cogitor-netbridge/hosts/stm32)
 target_link_libraries(firmware PRIVATE netbridge::stm32)
 ```
 
